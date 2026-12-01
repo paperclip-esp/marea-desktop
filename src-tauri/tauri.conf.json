@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Marea",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "identifier": "es.paperclip.marea",
   "build": {
     "frontendDist": "../ui"
@@ -36,7 +36,7 @@
     "longDescription": "The desktop app for Marea: your waves, mail and calendar in their own window, with system notifications and the pending count on the icon. It connects to the Marea you choose.",
     "copyright": "© 2026 Paperclip",
     "publisher": "Paperclip",
-    "homepage": "https://github.com/mareabypaperclip/marea-desktop",
+    "homepage": "https://github.com/paperclip-esp/marea-desktop",
     "license": "AGPL-3.0-or-later",
     "macOS": {
       "minimumSystemVersion": "11.0",

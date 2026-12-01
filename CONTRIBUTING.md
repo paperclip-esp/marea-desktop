@@ -20,7 +20,7 @@ Write the way people speak, short and friendly; the existing translations show t
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/mareabypaperclip/marea-desktop/issues/new/choose). If the problem also happens
+Open an [issue](https://github.com/paperclip-esp/marea-desktop/issues/new/choose). If the problem also happens
 in a browser, it belongs to [Marea](https://github.com/mareabypaperclip/marea/issues) instead.
 
 ## Code

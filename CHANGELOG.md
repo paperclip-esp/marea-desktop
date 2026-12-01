@@ -1,6 +1,6 @@
 # Changes
 
-## 0.4.1
+## 0.4.2
 
 - **Dictation works in the Mac app.** The microphone of Marea's command bar said «No se pudo dictar
   (service-not-allowed)»: the Mac only lets an app use speech recognition if it says why, and the app didn't. The
@@ -9,6 +9,17 @@
 **Security and privacy:** dictation uses Apple's speech recognition, as in Safari: depending on your Mac and
 language, what you dictate may be sent to Apple to turn it into text. Nothing else changes, and the app asks for
 nothing new on Windows or Linux.
+
+## 0.4.1
+
+- **New address.** The app's code and releases now live at
+  [github.com/paperclip-esp/marea-desktop](https://github.com/paperclip-esp/marea-desktop) (before,
+  `mareabypaperclip`). From this version the app looks for updates there, and the Help menu and «About Marea» open
+  the new page. Nothing else changes.
+
+**Security:** the update check now only believes versions and download pages of the new repository: an answer that
+points to any other place (the old address included) is ignored, and the «Download» button can only open a page of
+our own releases.
 
 ## 0.4.0
 

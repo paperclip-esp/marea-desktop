@@ -1,7 +1,9 @@
 # Marea for desktop — instructions for agents
 
 The desktop app of [Marea](https://github.com/mareabypaperclip/marea) (Tauri 2: macOS, Windows, Linux). Owner:
-Isacar (Paperclip). Read `NOTES.md` before changing anything.
+Isacar (Paperclip). Repository: `paperclip-esp/marea-desktop` (moved from `mareabypaperclip` on 1 December 2026: keep
+the old account and never reuse the name there; see «Repository address» in `NOTES.md`). Read `NOTES.md` before
+changing anything.
 
 Claude Opus, in the app's own chat, takes care of everything about the app, end to end: code, releases, its
 roadmap to 1.0 and what it needs from Marea (Isacar, 18 November 2026). Marea itself is made by Claude Fable in its

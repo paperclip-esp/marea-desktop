@@ -106,7 +106,7 @@ What a future session needs to know to keep working on Marea for desktop. Read i
   Pages without that bar (sign-in, public pages) get a 28 px invisible drag strip; so does the connection screen.
 - **macOS entitlements** (`Entitlements.plist`): the bundle is signed with the hardened runtime, which blocks
   the camera, the microphone and location unless declared. Without them, calls would fail silently.
-- **Dictation on macOS (0.4.1):** Marea's dictation uses WebKit's `webkitSpeechRecognition`, which WebKit only allows
+- **Dictation on macOS (0.4.2):** Marea's dictation uses WebKit's `webkitSpeechRecognition`, which WebKit only allows
   if the app's `Info.plist` has `NSSpeechRecognitionUsageDescription`; without it the page gets
   "service-not-allowed" (WebKit bug 239816). Then come the system's prompts for speech recognition and the
   microphone, and WebKit's own question for the site (wry doesn't implement the private
@@ -132,6 +132,30 @@ What a future session needs to know to keep working on Marea for desktop. Read i
   (`npx tauri signer generate -w ~/.tauri/marea.key`), paste both values into *Settings → Secrets and variables →
   Actions*, and give the session only the public key.
 
+## Repository address
+
+The repository is `paperclip-esp/marea-desktop`. Until 1 December 2026 it was `mareabypaperclip/marea-desktop`;
+GitHub transferred it and redirects the old addresses (web, git and API). Marea itself stays at
+`mareabypaperclip/marea`.
+
+- **Security: keep the old account `mareabypaperclip`, and never create a repository called `marea-desktop` in it.**
+  Versions up to 0.4.0 look for their updates at the old address. A new repository with that name ends GitHub's
+  redirects, and whoever controls it could publish a «latest release» that those versions would announce, with a
+  «Download» button opening a page of theirs. Deleting the account frees the name for anyone to register it.
+- How 0.2.2 to 0.4.0 find the next version: their first check (`HEAD …/releases/latest` without following
+  redirects) now gets a redirect to the new account instead of a tag, and their repository check rejects it. Their
+  second check, GitHub's API with redirects followed (`api.github.com/repos/mareabypaperclip/marea-desktop/…` →
+  `api.github.com/repositories/<id>/…`), should still get it, within the API's 60 requests an hour per internet
+  connection (when refused, it tries again 12 hours later, silently). 0.2.1 and older only ask the API. Not checked
+  from Claude's sessions (their proxy refuses `repositories/<id>` addresses): check it on a Mac with 0.4.0, with
+  «Buscar actualizaciones…».
+- From 0.4.1 the address is written once in the code (`repository!` in `src-tauri/src/updates.rs`; the Help menu
+  and «About Marea» use it too), plus `Cargo.toml`, `tauri.conf.json` and the documents. The update check only
+  accepts tags and download pages of that repository.
+- Claude's sessions: one with the old repository attached can still push with git through the redirect, but GitHub's
+  API (pull requests, merging, the *Release* workflow) needs a session with `paperclip-esp/marea-desktop` as its
+  source.
+
 ## Releasing
 
 1. Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json` (same number), and
@@ -140,7 +164,7 @@ What a future session needs to know to keep working on Marea for desktop. Read i
    macOS (universal), Windows and Linux in parallel and publishes the release only if all three succeed.
 3. Or run the *Release* workflow by hand from the Actions tab. **From Claude's sessions this is the only way:**
    pushing a tag is refused there, so merge the version's pull request and start the workflow on `main`
-   (`gh api -X POST repos/mareabypaperclip/marea-desktop/actions/workflows/release.yml/dispatches -f ref=main`). The
+   (`gh api -X POST repos/paperclip-esp/marea-desktop/actions/workflows/release.yml/dispatches -f ref=main`). The
    tag is then created when the draft is published, on whatever `main` is at that moment: merge nothing else into
    `main` until the release is out, or the tag lands on the wrong commit.
 4. **GitHub's Mac machines are often unavailable** (November 2026: jobs cancelled after 15 minutes without ever
