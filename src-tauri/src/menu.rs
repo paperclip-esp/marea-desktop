@@ -61,7 +61,7 @@ fn about_metadata() -> tauri::menu::AboutMetadata<'static> {
         .version(Some(env!("CARGO_PKG_VERSION")))
         .copyright(Some(t("about.copyright")))
         .license(Some("AGPL-3.0"))
-        .website(Some("https://github.com/mareabypaperclip/marea-desktop"))
+        .website(Some(crate::updates::REPOSITORY))
         .website_label(Some(t("menu.help_github")))
         .build()
 }

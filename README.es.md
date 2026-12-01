@@ -1,15 +1,15 @@
 <p align="center"><img src="docs/banner.png" alt="Marea para escritorio: las waves, el correo y la agenda de tu equipo en su propia ventana, en macOS, Windows y Linux"></p>
 
 <p align="center">
-  <a href="https://github.com/mareabypaperclip/marea-desktop/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/mareabypaperclip/marea-desktop?sort=semver&label=versi%C3%B3n&color=1d3557"></a>
-  <a href="https://github.com/mareabypaperclip/marea-desktop/actions/workflows/ci.yml"><img alt="Comprobación" src="https://github.com/mareabypaperclip/marea-desktop/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/paperclip-esp/marea-desktop/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/paperclip-esp/marea-desktop?sort=semver&label=versi%C3%B3n&color=1d3557"></a>
+  <a href="https://github.com/paperclip-esp/marea-desktop/actions/workflows/ci.yml"><img alt="Comprobación" src="https://github.com/paperclip-esp/marea-desktop/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS, Windows y Linux" src="https://img.shields.io/badge/sistemas-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2c5a92">
   <a href="LICENSE"><img alt="Licencia: AGPL-3.0" src="https://img.shields.io/badge/licencia-AGPL--3.0-3a6eab"></a>
   <a href="https://v2.tauri.app"><img alt="Hecha con Tauri 2" src="https://img.shields.io/badge/hecha%20con-Tauri%202-24c8db"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/mareabypaperclip/marea-desktop/releases/latest">Descargar</a></b> ·
+  <b><a href="https://github.com/paperclip-esp/marea-desktop/releases/latest">Descargar</a></b> ·
   <a href="#qué-hace">Qué hace</a> ·
   <a href="#seguridad-y-privacidad">Seguridad</a> ·
   <a href="#preguntas-frecuentes">Preguntas</a> ·
@@ -60,7 +60,7 @@ rápido y usa el motor web que ya trae tu sistema.
 
 ## Descargar
 
-Descarga la última versión en **[Releases](https://github.com/mareabypaperclip/marea-desktop/releases/latest)**:
+Descarga la última versión en **[Releases](https://github.com/paperclip-esp/marea-desktop/releases/latest)**:
 
 | Sistema | Archivo |
 | --- | --- |

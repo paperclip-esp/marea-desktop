@@ -13,8 +13,17 @@ use tauri_plugin_opener::OpenerExt;
 use crate::i18n::{t, tf};
 use crate::server;
 
-const LATEST: &str = "https://api.github.com/repos/mareabypaperclip/marea-desktop/releases/latest";
-const RELEASES: &str = "https://github.com/mareabypaperclip/marea-desktop/releases/latest";
+/// Where the app's code and releases live. Moved from `mareabypaperclip` to `paperclip-esp` on 1 December 2026: see
+/// «Repository address» in NOTES.md before changing it.
+macro_rules! repository {
+    () => {
+        "paperclip-esp/marea-desktop"
+    };
+}
+/// The repository's page: the Help menu and «About Marea» open it.
+pub const REPOSITORY: &str = concat!("https://github.com/", repository!());
+const LATEST: &str = concat!("https://api.github.com/repos/", repository!(), "/releases/latest");
+const RELEASES: &str = concat!("https://github.com/", repository!(), "/releases/latest");
 /// How often to look again while the app stays open.
 const EVERY: Duration = Duration::from_secs(12 * 3600);
 /// A version already announced is not announced again for this many days.
@@ -62,7 +71,8 @@ async fn check<R: Runtime>(app: &AppHandle<R>, asked: bool) {
                 return;
             }
             server::set_flag(app, "announced_version", serde_json::json!({ "version": tag, "at": now() }));
-            let page = release.html_url.unwrap_or_else(|| RELEASES.to_string());
+            // Only a page of our own releases: never an address the answer brings from somewhere else.
+            let page = release.html_url.filter(|url| ours(url)).unwrap_or_else(|| RELEASES.to_string());
             let opener = app.clone();
             app.dialog()
                 .message(tf("update.body", &[("new", &tag), ("current", current)]))
@@ -115,12 +125,16 @@ async fn from_redirect() -> Option<Release> {
 }
 
 /// "https://github.com/…/releases/tag/v1.2.3" → "v1.2.3". With no release yet GitHub redirects to the list of
-/// releases instead: `None`.
+/// releases instead: `None`. So does a release of any other repository, the old address included.
 fn tag_from_location(location: &str) -> Option<String> {
     let (repository, tag) = location.split_once("/releases/tag/")?;
     let tag = tag.split(['?', '#']).next()?.trim_end_matches('/');
-    let ours = repository.ends_with("github.com/mareabypaperclip/marea-desktop");
-    (ours && version(tag).is_some()).then(|| tag.to_string())
+    (repository == REPOSITORY && version(tag).is_some()).then(|| tag.to_string())
+}
+
+/// Is this address one of our releases' pages?
+fn ours(url: &str) -> bool {
+    url.strip_prefix(REPOSITORY).is_some_and(|rest| rest.starts_with("/releases/"))
 }
 
 async fn from_api() -> Result<Release, String> {
@@ -182,16 +196,39 @@ fn version(text: &str) -> Option<(u64, u64, u64)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{tag_from_location, version};
+    use super::{ours, tag_from_location, version, LATEST, RELEASES, REPOSITORY};
+
+    #[test]
+    fn asks_the_new_address() {
+        assert_eq!(REPOSITORY, "https://github.com/paperclip-esp/marea-desktop");
+        assert_eq!(RELEASES, "https://github.com/paperclip-esp/marea-desktop/releases/latest");
+        assert_eq!(LATEST, "https://api.github.com/repos/paperclip-esp/marea-desktop/releases/latest");
+    }
 
     #[test]
     fn reads_the_tag_from_the_redirect() {
-        let at = |path: &str| format!("https://github.com/mareabypaperclip/marea-desktop/releases{path}");
+        let at = |path: &str| format!("https://github.com/paperclip-esp/marea-desktop/releases{path}");
         assert_eq!(tag_from_location(&at("/tag/v0.2.2")).as_deref(), Some("v0.2.2"));
         assert_eq!(tag_from_location(&at("/tag/v1.0.0/")).as_deref(), Some("v1.0.0"));
         assert_eq!(tag_from_location(&at("")), None, "no release yet: the list of releases");
         assert_eq!(tag_from_location(&at("/tag/nightly")), None);
         assert_eq!(tag_from_location("https://github.com/someone/else/releases/tag/v9.9.9"), None);
+        let old = "https://github.com/mareabypaperclip/marea-desktop/releases/tag/v9.9.9";
+        assert_eq!(tag_from_location(old), None, "the old account is not ours any more");
+        let lookalike = "https://github.com/notpaperclip-esp/marea-desktop/releases/tag/v9.9.9";
+        assert_eq!(tag_from_location(lookalike), None);
+        assert_eq!(
+            tag_from_location("https://evil.example/github.com/paperclip-esp/marea-desktop/releases/tag/v9.9.9"),
+            None
+        );
+    }
+
+    #[test]
+    fn opens_only_our_release_pages() {
+        assert!(ours("https://github.com/paperclip-esp/marea-desktop/releases/tag/v0.4.1"));
+        assert!(!ours("https://github.com/paperclip-esp/marea-desktop-fake/releases/tag/v0.4.1"));
+        assert!(!ours("https://github.com/mareabypaperclip/marea-desktop/releases/tag/v0.4.1"));
+        assert!(!ours("https://evil.example/releases/tag/v0.4.1"));
     }
 
     #[test]
