@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/mareabypaperclip/marea-desktop/releases/latest) gets security fixes.
+Only the [latest release](https://github.com/paperclip-esp/marea-desktop/releases/latest) gets security fixes.
 The app tells you when a new one is out.
 
 ## Reporting a vulnerability
 
 Please **don't open a public issue**. Report it privately through GitHub instead:
-[Security → Report a vulnerability](https://github.com/mareabypaperclip/marea-desktop/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/paperclip-esp/marea-desktop/security/advisories/new).
 
 Include what you found, how to reproduce it and which system and app version you used. You'll get an answer within
 a week; once a fix is out, you'll be credited in the advisory unless you'd rather not be.

@@ -1,15 +1,15 @@
 <p align="center"><img src="docs/banner.png" alt="Marea for desktop: your team's waves, mail and calendar in their own window, on macOS, Windows and Linux"></p>
 
 <p align="center">
-  <a href="https://github.com/mareabypaperclip/marea-desktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mareabypaperclip/marea-desktop?sort=semver&label=release&color=1d3557"></a>
-  <a href="https://github.com/mareabypaperclip/marea-desktop/actions/workflows/ci.yml"><img alt="Check" src="https://github.com/mareabypaperclip/marea-desktop/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/paperclip-esp/marea-desktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/paperclip-esp/marea-desktop?sort=semver&label=release&color=1d3557"></a>
+  <a href="https://github.com/paperclip-esp/marea-desktop/actions/workflows/ci.yml"><img alt="Check" src="https://github.com/paperclip-esp/marea-desktop/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS, Windows and Linux" src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-2c5a92">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-3a6eab"></a>
   <a href="https://v2.tauri.app"><img alt="Built with Tauri 2" src="https://img.shields.io/badge/built%20with-Tauri%202-24c8db"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/mareabypaperclip/marea-desktop/releases/latest">Download</a></b> ·
+  <b><a href="https://github.com/paperclip-esp/marea-desktop/releases/latest">Download</a></b> ·
   <a href="#features">Features</a> ·
   <a href="#security-and-privacy">Security</a> ·
   <a href="#faq">FAQ</a> ·
@@ -59,7 +59,7 @@ and adds what a browser tab can't. It's small, it starts fast and it uses the we
 
 ## Download
 
-Get the latest version from **[Releases](https://github.com/mareabypaperclip/marea-desktop/releases/latest)**:
+Get the latest version from **[Releases](https://github.com/paperclip-esp/marea-desktop/releases/latest)**:
 
 | System | File |
 | --- | --- |

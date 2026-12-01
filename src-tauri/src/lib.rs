@@ -452,7 +452,7 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
         }
         menu::OPEN_AT_LOGIN => toggle_open_at_login(app),
         menu::HELP => {
-            let _ = app.opener().open_url("https://github.com/mareabypaperclip/marea-desktop", None::<&str>);
+            let _ = app.opener().open_url(updates::REPOSITORY, None::<&str>);
         }
         menu::OPEN => show_main(app),
         menu::QUIT => {

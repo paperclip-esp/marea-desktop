@@ -1,5 +1,16 @@
 # Changes
 
+## 0.4.1
+
+- **New address.** The app's code and releases now live at
+  [github.com/paperclip-esp/marea-desktop](https://github.com/paperclip-esp/marea-desktop) (before,
+  `mareabypaperclip`). From this version the app looks for updates there, and the Help menu and «About Marea» open
+  the new page. Nothing else changes.
+
+**Security:** the update check now only believes versions and download pages of the new repository: an answer that
+points to any other place (the old address included) is ignored, and the «Download» button can only open a page of
+our own releases.
+
 ## 0.4.0
 
 - **New mail, as system notifications.** While the window isn't in front, new mail in your inboxes arrives as a
