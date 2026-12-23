@@ -42,8 +42,9 @@ and adds what a browser tab can't. It's small, it starts fast and it uses the we
   Linux), so reminders and calls still reach you. *Quit Marea* closes it for real.
 - **Files and links where they belong.** Downloads go straight to your Downloads folder with a notification when
   they finish. Links to other sites open in your usual browser; signing in with Google or Microsoft stays inside.
-- **A calm offline screen.** If the network or the server goes away, the app says so, retries on its own and gets
-  you back in as soon as it can.
+- **Works without a connection.** With Marea 0.26.2 or later and *Offline* turned on in Marea's settings, the app
+  opens your Marea with no network: what you've read is there and what you write is sent when the network is back.
+  Otherwise, a calm offline screen says so, retries on its own and gets you back in as soon as it can.
 - **Camera, microphone and location** for calls and the weather, each behind your system's own permission.
 - **Speaks your language:** English, Spanish, French and Catalan, picked from your system.
 - **Shortcuts to all of Marea.** On macOS, the menu bar has *New Wave* (<kbd>⌘</kbd><kbd>N</kbd>), *Compose
@@ -102,8 +103,9 @@ on macOS or the icon next to the clock on Windows and Linux.
   notification*, *open this link in the browser*, *put this number on the icon* and, on macOS, *where am I?*
   (behind the system's own prompt) and *move the window* (from its top bar). They are granted to its exact
   address when you connect, and to nothing else. Other sites never get them, and nothing can read your files.
-- **Your data stays in Marea.** The app keeps only the server address and the window position. Your session
-  lives in the system web engine, as it would in a browser.
+- **Your data stays in Marea.** The app keeps only the server address and the window position. Your session, and
+  what Marea keeps on this computer for offline use if you turn it on, live in the system web engine, as they would
+  in a browser; signing out of Marea deletes them.
 - **Open source** under the AGPL, built in public by [GitHub Actions](.github/workflows/release.yml) from this
   repository.
 
@@ -127,8 +129,11 @@ One at a time. *Change Server…* switches between them, and each keeps its own 
 <details>
 <summary><b>Does it work without a connection?</b></summary>
 
-The app opens and tells you it can't reach your Marea, then connects again by itself. Reading Marea offline is on
-Marea's roadmap.
+Yes, with Marea 0.26.2 or later: turn on *Offline* in Marea's settings (*Settings → Offline*, on each computer).
+Then the app opens your Marea without a network, with what you've read, and what you write waits and is sent when
+the network is back. Without it, the app tells you it can't reach your Marea and connects again by itself. It
+depends on the system's web engine keeping Marea's application: checked on Linux; on macOS and Windows still to be
+checked (Marea says so in that same setting if the engine can't).
 </details>
 
 <details>

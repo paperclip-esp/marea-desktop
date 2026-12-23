@@ -14,10 +14,12 @@
 // - macOS and Windows: Marea's top bar reaches the top of the window, with room for the window buttons (on
 //   Windows the bridge draws them, like Slack), and the window is dragged from it.
 // - macOS: your location comes from the system (the web engine never gives it inside apps).
+// - Tells the app Marea's page has loaded and whether Marea's application is stored on this computer, so the app
+//   can open it without a network next time (0.4.3, Marea 0.26.2 and later).
 //
 // It can only ask the app for a few harmless things: show a notification, open a link outside, put a number on
-// the app's icon, moving the window (and on Windows minimizing, maximizing and closing it) and, on macOS, your
-// location (behind the system's own prompt). No reading files or touching the computer: the app's permissions
+// the app's icon, say Marea's page has loaded, moving the window (and on Windows minimizing, maximizing and closing
+// it) and, on macOS, your location (behind the system's own prompt). No reading files or touching the computer: the app's permissions
 // allow nothing more.
 (function () {
   'use strict';
@@ -71,6 +73,58 @@
     }
     return invoke('open_external', { url: target.href }).then(function () {});
   }
+
+  // ── Opening without a network (0.4.3; Marea 0.26.2 and later) ──
+  // Marea 0.26.2 keeps its application on the computer (its service worker, `sw.js`), so it can open with no
+  // network. The app only tries that when Marea's page has said it can, and gives up if the page doesn't say it has
+  // loaded (src-tauri/src/offline.rs). So, on Marea's own page: "loaded" at once, and then whether the application
+  // is stored, asking Marea's worker the same question Marea asks it ('complete?', with a port for the answer). Any
+  // other page at Marea's address (an error page of the web engine, if the engine runs this script there) has no
+  // `marea-build` and says so, and the app goes back to its offline screen without waiting. Nothing here touches
+  // Marea's storage, its queue or its requests: they are Marea's.
+  function isMarea() {
+    return !!document.querySelector('meta[name="marea-build"]');
+  }
+  function askStored(round) {
+    var sw = navigator.serviceWorker;
+    if (!sw || !window.caches || !window.MessageChannel) {
+      invoke('marea_page', { marea: true, stored: false }).catch(function () {}); // this engine can't keep it (Marea says so too)
+      return;
+    }
+    var later = function () {
+      if (round < 5) setTimeout(function () { askStored(round + 1); }, 120000); // the download may still be going
+    };
+    Promise.race([sw.ready, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 20000); })])
+      .then(function (registration) {
+        var worker = registration && registration.active;
+        if (!worker) return round === 0 ? null : false; // no worker at all: not stored
+        return new Promise(function (resolve) {
+          var channel = new MessageChannel();
+          var timer = setTimeout(function () { resolve(null); }, 5000);
+          channel.port1.onmessage = function (ev) {
+            clearTimeout(timer);
+            resolve(ev.data === true);
+          };
+          worker.postMessage('complete?', [channel.port2]);
+        });
+      })
+      .then(function (yes) {
+        if (yes !== null) invoke('marea_page', { marea: true, stored: yes }).catch(function () {});
+        if (yes !== true) later();
+      })
+      .catch(later);
+  }
+  var reportReady = function () {
+    var marea = isMarea();
+    invoke('marea_page', { marea: marea, stored: null }).catch(function () {});
+    if (marea) askStored(0);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reportReady);
+  else reportReady();
+  // Without a network the bridge's own looks at the inbox and the mail would only fail: they wait for it
+  var offline = function () {
+    return navigator.onLine === false;
+  };
 
   // ── System notifications ──
   function DesktopNotification(title, options) {
@@ -167,7 +221,7 @@
     showWaiting();
   }
   function mailWhileHidden() {
-    if (document.visibilityState === 'visible' || !document.querySelector('.shell')) return;
+    if (document.visibilityState === 'visible' || !document.querySelector('.shell') || offline()) return;
     fetch(apiUrl('panel_mail'), { credentials: 'same-origin' })
       .then(function (r) {
         return r.ok ? r.json() : null;
@@ -204,7 +258,7 @@
   var known = null; // wave id -> last "updated" seen
   var lastShown = null; // { hash, at } of the latest notification
   function lookForNews() {
-    if (!document.querySelector('.shell')) return; // only in Marea itself, signed in
+    if (!document.querySelector('.shell') || offline()) return; // only in Marea itself, signed in, with a network
     fetch(apiUrl('inbox'), { credentials: 'same-origin' })
       .then(function (r) {
         return r.ok ? r.json() : null;
@@ -242,7 +296,7 @@
   var mailMark = null; // null: not asked yet; false: this Marea has no `mail_new`
   var MAIL_HASH = /^#\/mail\/b\/[^/?#\s]+\/[^/?#\s]+$/;
   function lookForMail() {
-    if (mailMark === false || !document.querySelector('.shell')) return;
+    if (mailMark === false || !document.querySelector('.shell') || offline()) return;
     var first = mailMark === null;
     fetch(apiUrl('mail_new') + (first ? '' : '&since=' + encodeURIComponent(mailMark)), { credentials: 'same-origin' })
       .then(function (r) {

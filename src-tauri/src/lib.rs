@@ -16,6 +16,7 @@ mod i18n;
 mod links;
 mod location;
 mod menu;
+mod offline;
 mod server;
 mod updates;
 
@@ -75,6 +76,8 @@ enum Start {
     Connecting { host: String, name: String },
     /// There is one, but it doesn't answer (offline, server down…).
     Offline { host: String, message: String },
+    /// It doesn't answer, but its application is stored on this computer: the window is opening that copy (0.4.3).
+    Stored { host: String },
 }
 
 /// Opens the Marea at `base` in the window, after granting permissions to its exact origin.
@@ -108,7 +111,9 @@ fn grant<R: Runtime>(app: &AppHandle<R>, origin: &str) -> Result<(), String> {
         .window(MAIN)
         .permission("allow-notify")
         .permission("allow-open-external")
-        .permission("allow-set-badge");
+        .permission("allow-set-badge")
+        // 0.4.3: Marea's page says it has loaded and whether it can open without a network (see `marea_page`)
+        .permission("allow-marea-page");
     // Windows: the window has no Windows frame, so Marea's top bar moves it and the bridge's buttons minimize,
     // maximize and close it (closing only hides it, as always). The worst a page could do is the same.
     #[cfg(target_os = "windows")]
@@ -129,23 +134,34 @@ fn grant<R: Runtime>(app: &AppHandle<R>, origin: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Tries to open the saved Marea; if it doesn't answer, says so, so the connection screen waits and retries.
+/// Tries to open the saved Marea. If there's no network but its application is stored on this computer, opens that
+/// copy (see offline.rs); otherwise says it doesn't answer, so the connection screen waits and retries.
 async fn open_saved<R: Runtime>(app: &AppHandle<R>) -> Start {
     let Some(base) = server::saved(app) else {
         return Start::Setup;
     };
     let host = base.host_str().unwrap_or_default().to_string();
-    match server::probe(&base).await {
+    match server::check(&base).await {
         Ok(info) => match enter(app, &base) {
             Ok(()) => Start::Connecting { host, name: info.name },
             Err(message) => Start::Offline { host, message },
         },
-        Err(message) => Start::Offline { host, message },
+        Err(failure) if failure.network && offline::stored(app, &base) => {
+            offline::begin(app);
+            match enter(app, &base) {
+                Ok(()) => Start::Stored { host },
+                Err(message) => {
+                    offline::cancel(app);
+                    Start::Offline { host, message }
+                }
+            }
+        }
+        Err(failure) => Start::Offline { host, message: failure.message },
     }
 }
 
 /// The address of one of the app's own pages (different on Windows).
-fn local_url(path: &str) -> Url {
+pub(crate) fn local_url(path: &str) -> Url {
     #[cfg(target_os = "windows")]
     let base = "http://tauri.localhost/";
     #[cfg(not(target_os = "windows"))]
@@ -269,6 +285,32 @@ async fn locate(app: AppHandle) -> Result<location::Position, String> {
 fn set_badge(window: WebviewWindow, count: u32) {
     if window.label() == MAIN {
         badge::apply(&window, count);
+    }
+}
+
+/// A page at Marea's address has loaded: Marea's own (`marea`), saying, once it knows, whether its application is
+/// stored on this computer so it can open next time without a network; or another one, such as the web engine's
+/// error page (0.4.3, Marea 0.26.2 and later; see offline.rs and NOTES.md, "Offline"). The worst a page could do
+/// with it is make the app try that copy once and come back to its offline screen, or come back to it at once.
+#[tauri::command]
+fn marea_page(app: AppHandle, window: WebviewWindow, marea: bool, stored: Option<bool>) {
+    if window.label() != MAIN {
+        return;
+    }
+    let Ok(url) = window.url() else {
+        return;
+    };
+    let origin = server::origin(&url);
+    if current_origin(&app).as_deref() != Some(origin.as_str()) {
+        return;
+    }
+    if !marea {
+        offline::not_marea(&app);
+        return;
+    }
+    offline::ready(&app);
+    if let Some(stored) = stored {
+        offline::remember(&app, &origin, stored);
     }
 }
 
@@ -407,6 +449,8 @@ fn build_main<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>>
             if links::main_frame_is_foreign(&url, current_origin(&on_load).as_deref()) {
                 open_outside(&on_load, &url);
                 let _ = window.eval("history.back()");
+            } else if links::same_origin(&url, current_origin(&on_load).as_deref()) {
+                offline::page_finished(&on_load);
             }
         })
         .build()
@@ -508,6 +552,7 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::Builder::new().args([AUTOSTART_ARG]).app_name("Marea").build())
         .manage(Session::default())
         .manage(downloads::Downloads::default())
+        .manage(offline::Opening::default())
         .invoke_handler(tauri::generate_handler![
             app_info,
             start,
@@ -518,6 +563,7 @@ pub fn run() {
             notify,
             locate,
             set_badge,
+            marea_page,
             open_external
         ])
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))

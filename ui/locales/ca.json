@@ -11,6 +11,7 @@
   "setup.hint": "No la saps? Demana-la a qui administra la Marea del teu equip.",
   "connecting.title": "Connectant amb {name}…",
   "connecting.yours": "la teva Marea",
+  "connecting.stored": "Obrint {name} sense connexió…",
   "offline.title": "Sense connexió amb la teva Marea",
   "offline.countdown": "Ho torno a provar d'aquí a {seconds} s.",
   "offline.change": "Canvia de servidor",

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-marea-page"
+description = "Enables the marea_page command without any pre-configured scope."
+commands.allow = ["marea_page"]
+
+[[permission]]
+identifier = "deny-marea-page"
+description = "Denies the marea_page command without any pre-configured scope."
+commands.deny = ["marea_page"]

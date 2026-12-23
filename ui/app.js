@@ -47,6 +47,7 @@ function setError(message) {
 
 function apply(state) {
   if (state.mode === 'connecting') connecting(state.name, state.host);
+  else if (state.mode === 'stored') stored(state.host);
   else if (state.mode === 'offline') offline(state.host, state.message);
   else setup(null);
 }
@@ -69,6 +70,13 @@ function connecting(name, host) {
   show('connecting');
   $('#connecting-title').textContent = t('connecting.title', { name: name || t('connecting.yours') });
   $('#connecting-host').textContent = host || '';
+}
+
+// No network, but Marea's application is stored on this computer: the window is opening that copy (0.4.3). If it
+// isn't there after all, the app comes back here and the offline screen takes over.
+function stored(host) {
+  connecting(null, host);
+  $('#connecting-title').textContent = t('connecting.stored', { name: t('connecting.yours') });
 }
 
 function offline(host, message) {

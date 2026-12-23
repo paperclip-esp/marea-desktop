@@ -81,31 +81,53 @@ fn client() -> Result<reqwest::Client, String> {
         .map_err(|e| tf("error.prepare", &[("error", &e.to_string())]))
 }
 
+/// Why a Marea didn't answer as one: what to tell the person and whether it was the network (no connection, or no
+/// answer in time). Only then can the copy of Marea stored on this computer still open (see offline.rs).
+pub struct Failure {
+    pub message: String,
+    pub network: bool,
+}
+
+impl Failure {
+    fn other(message: String) -> Self {
+        Failure { message, network: false }
+    }
+}
+
 /// Checks there is a Marea at that address: its `api.php?a=boot` answers with its version and its name.
 pub async fn probe(base: &Url) -> Result<Info, String> {
-    let endpoint = base.join("api.php?a=boot").map_err(|_| t("error.invalid"))?;
-    let response = client()?.get(endpoint).header("Accept", "application/json").send().await.map_err(|e| {
-        if e.is_timeout() {
-            t("error.timeout")
-        } else if e.is_connect() {
-            t("error.unreachable")
-        } else {
-            t("error.connect")
-        }
-    })?;
+    check(base).await.map_err(|failure| failure.message)
+}
+
+/// The same check, saying whether a failure was the network's.
+pub async fn check(base: &Url) -> Result<Info, Failure> {
+    let endpoint = base.join("api.php?a=boot").map_err(|_| Failure::other(t("error.invalid")))?;
+    let response =
+        client().map_err(Failure::other)?.get(endpoint).header("Accept", "application/json").send().await.map_err(
+            |e| {
+                let message = if e.is_timeout() {
+                    t("error.timeout")
+                } else if e.is_connect() {
+                    t("error.unreachable")
+                } else {
+                    t("error.connect")
+                };
+                Failure { message, network: e.is_timeout() || e.is_connect() }
+            },
+        )?;
     // Redirected to another server (or from https to http): not the Marea that was typed
     if origin(response.url()) != origin(base) {
-        return Err(t("error.redirect"));
+        return Err(Failure::other(t("error.redirect")));
     }
     let status = response.status();
-    let body: serde_json::Value = response.json().await.map_err(|_| t("error.not_marea"))?;
+    let body: serde_json::Value = response.json().await.map_err(|_| Failure::other(t("error.not_marea")))?;
     let version = body.get("version").and_then(|v| v.as_str()).unwrap_or_default();
     let instance = body.get("instance").and_then(|v| v.as_object());
     if version.is_empty() || instance.is_none() {
         if status.as_u16() == 503 {
-            return Err(t("error.not_installed"));
+            return Err(Failure::other(t("error.not_installed")));
         }
-        return Err(t("error.not_marea"));
+        return Err(Failure::other(t("error.not_marea")));
     }
     let name = instance
         .and_then(|i| i.get("name"))

@@ -11,6 +11,7 @@
   "setup.hint": "Vous ne la connaissez pas ? Demandez-la à la personne qui gère la Marea de votre équipe.",
   "connecting.title": "Connexion à {name}…",
   "connecting.yours": "votre Marea",
+  "connecting.stored": "Ouverture de {name} hors connexion…",
   "offline.title": "Impossible de joindre votre Marea",
   "offline.countdown": "Nouvel essai dans {seconds} s.",
   "offline.change": "Changer de serveur",

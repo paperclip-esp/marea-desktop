@@ -43,8 +43,9 @@ rápido y usa el motor web que ya trae tu sistema.
   Linux), y los recordatorios y las llamadas te siguen llegando. *Salir de Marea* la cierra del todo.
 - **Archivos y enlaces en su sitio.** Las descargas van directas a tu carpeta de Descargas, con un aviso al terminar.
   Los enlaces a otras webs se abren en tu navegador de siempre; entrar con Google o Microsoft se queda dentro.
-- **Una pantalla tranquila sin conexión.** Si se va la red o el servidor, te lo dice, lo reintenta sola y te vuelve
-  a meter en cuanto puede.
+- **Funciona sin conexión.** Con Marea 0.26.2 o posterior y «Sin conexión» activado en los ajustes de Marea, la
+  aplicación abre tu Marea sin red: lo que has leído está ahí y lo que escribes se envía cuando vuelve la red. Si
+  no, una pantalla tranquila te lo dice, lo reintenta sola y te vuelve a meter en cuanto puede.
 - **Cámara, micrófono y ubicación** para las llamadas y el tiempo, siempre con el permiso de tu sistema.
 - **Habla tu idioma:** español, inglés, francés y catalán, según tu sistema.
 - **Atajos a toda Marea.** En macOS, la barra de menús tiene *Nueva wave* (<kbd>⌘</kbd><kbd>N</kbd>), *Redactar
@@ -104,7 +105,8 @@ servidor…* en macOS o el icono junto al reloj en Windows y Linux.
   permiso del propio sistema) y *mueve la ventana* (desde su barra de arriba). Se le conceden a su dirección
   exacta al conectar, y a nada más. Otras webs no los tienen, y nada puede leer tus archivos.
 - **Tus datos se quedan en Marea.** La aplicación solo guarda la dirección del servidor y la posición de la
-  ventana. Tu sesión vive en el motor web del sistema, como en un navegador.
+  ventana. Tu sesión, y lo que Marea guarda en el equipo para usarla sin conexión si lo activas, viven en el motor
+  web del sistema, como en un navegador; al cerrar sesión en Marea se borran.
 - **Código abierto** con licencia AGPL, compilado a la vista de todos por
   [GitHub Actions](.github/workflows/release.yml) desde este repositorio.
 
@@ -128,8 +130,11 @@ Con una cada vez. *Cambiar de servidor…* pasa de una a otra, y cada una conser
 <details>
 <summary><b>¿Funciona sin conexión?</b></summary>
 
-La aplicación se abre, te dice que no llega a tu Marea y vuelve a conectar sola. Leer Marea sin conexión está en
-la hoja de ruta de Marea.
+Sí, con Marea 0.26.2 o posterior: activa «Sin conexión» en los ajustes de Marea (*Ajustes → Sin conexión*, en
+cada equipo). Entonces la aplicación abre tu Marea sin red, con lo que has leído, y lo que escribes espera y se
+envía cuando vuelve la red. Si no, te dice que no llega a tu Marea y vuelve a conectar sola. Depende de que el
+motor web del sistema guarde la aplicación de Marea: comprobado en Linux; en macOS y Windows, por comprobar (si el
+motor no puede, Marea lo dice en ese mismo ajuste).
 </details>
 
 <details>

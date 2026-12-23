@@ -1,6 +1,6 @@
 // The app's own commands get their own permissions ("allow-…"), so each page can only use its own: the
 // connection screen, the setup commands; the remote Marea, only notifications, opening links outside, the number on
-// the app's icon and (macOS) its location.
+// the app's icon, saying its page has loaded (and whether it can open without a network) and (macOS) its location.
 const COMMANDS: &[&str] = &[
     // Connection screen (the app's own page)
     "app_info",
@@ -13,6 +13,7 @@ const COMMANDS: &[&str] = &[
     "notify",
     "locate",
     "set_badge",
+    "marea_page",
     "open_external",
 ];
 

@@ -13,10 +13,14 @@ What a future session needs to know to keep working on Marea for desktop. Read i
   - `capabilities/local.json`: the connection screen may call `app_info`, `start`, `check_server`, `connect`,
     `retry`, `cancel_setup` and `open_external`.
   - At runtime, `grant()` in `lib.rs` adds a capability for `https://<server>/*` with only `allow-notify`,
-    `allow-open-external` and `allow-set-badge`, and a few more on macOS and Windows, each with its reason:
+    `allow-open-external`, `allow-set-badge` and `allow-marea-page`, and a few more on macOS and Windows, each with
+    its reason:
     - `allow-set-badge` (0.2.1): the number on the app's icon. Marea's page title only has the unread waves
       ("(3) Marea"), and the unread mail is just as pending, so the bridge counts both and hands the app one
       whole number. The worst a page could do with it is show a wrong number on the icon.
+    - `allow-marea-page` (0.4.3): Marea's page says it has loaded and whether its application is stored on this
+      computer, so the app knows whether to open it without a network (see "Offline"). The worst a page could do
+      with it is make the app try that copy once and come back to its offline screen.
     - `allow-locate`: WKWebView never gives pages your location inside apps, so the bridge asks the app, which
       asks Core Location (`location.rs`). macOS shows its own permission prompt; kilometre accuracy only.
     - `core:window:allow-start-dragging` and `core:window:allow-internal-toggle-maximize`: with the title bar
@@ -124,6 +128,75 @@ What a future session needs to know to keep working on Marea for desktop. Read i
   (`npx tauri signer generate -w ~/.tauri/marea.key`), paste both values into *Settings → Secrets and variables →
   Actions*, and give the session only the public key.
 
+## Offline (0.4.3, with Marea 0.26.2)
+
+Marea 0.26.2 has «sin conexión de verdad», turned on per device in Marea's *Ajustes → Sin conexión*. The contract
+is in Marea's `dev/briefs/app-escritorio.md`, «Hecho en la 0.26.2»: a service worker (`sw.js`, scope `./`) with the
+caches `marea-shell-<build>` (all of the application's files and its front page) and `marea-app`; IndexedDB
+`marea-offline` (what was read, the queue of changes, up to 50 MB, unencrypted); `localStorage` keys `marea.*`.
+The queue is Marea's: every change carries `X-Marea-Op`, `X-Marea-User` and `X-CSRF`, and the server does each
+`X-Marea-Op` once.
+
+**What the app does** (`src-tauri/src/offline.rs`):
+
+- At launch (and on «Reintentar») it still checks the server first (`api.php?a=boot`, server.rs). If that fails
+  **because of the network** (timeout, no connection; not a wrong answer) and Marea's page said last time that its
+  application is stored here, the window opens Marea anyway and the engine gets it from the service worker (which
+  waits 4 s for the network before giving its stored front page). The connection screen meanwhile says «Abriendo tu
+  Marea sin conexión…».
+- If Marea's page doesn't say it has loaded within 12 s, or 1.5 s after the engine finished loading a page at
+  Marea's address (on Linux, WebKitGTK's own «Could not connect…» page: the bridge doesn't run there), the app
+  forgets the stored copy (until Marea's page says again that it's there) and goes back to its offline screen,
+  which checks again and offers «Reintentar». Never a blank page. Measured on Linux: the offline screen is up about
+  2.5 s after launch.
+- Before 0.4.3 the app showed its offline screen whenever the check failed, without trying: the stored copy was
+  never used (`tools/check-offline.mjs` with `BEFORE=` shows it).
+- **The bridge tells the app**, on every page at Marea's address, whether it is Marea's (`meta[name="marea-build"]`,
+  from Marea 0.26.2) and then whether the application is stored, asking Marea's worker the same question Marea asks
+  it (`'complete?'` with a `MessagePort`; again every 2 minutes, five times, while the download may still be going).
+  No service worker in the engine: «not stored». Command `marea_page { marea, stored }`, permission
+  `allow-marea-page` on the remote Marea: **why it's there** (CLAUDE.md asks for the reason): without it the app
+  can't know whether to try the stored copy or how soon to give up; the worst a page can do with it is make the app
+  try that copy once and come back to its offline screen, or come back to it at once. It writes one yes-or-no for
+  Marea's origin in `settings.json` (`stored_app`) and nothing else.
+- The bridge's own looks (`inbox`, `panel_mail`, `mail_new`) are plain GETs of its own, never queued, stored or
+  retried, and wait while `navigator.onLine === false`. Nothing intercepts or changes Marea's requests: no custom
+  protocol in front of Marea, no cache of the app's own (Marea's «Hay una versión nueva: Recargar» works as in a
+  browser).
+
+**Keep Marea's storage where it is** (the contract asks for the same origin and storage across launches and
+updates):
+
+- The origin is the saved server address (`server.rs`), which never changes by itself.
+- The web engine's storage is the app's own profile, keyed by the bundle identifier `es.paperclip.marea`: Linux
+  `~/.local/share/es.paperclip.marea/` (checked: `CacheStorage/`, `storage/` for IndexedDB, `localstorage/`, next to
+  `settings.json`); Windows `%LOCALAPPDATA%\es.paperclip.marea\EBWebView\`; macOS the default `WKWebsiteDataStore` of
+  that bundle (`~/Library/WebKit/es.paperclip.marea/`). **Never change the identifier, never use an incognito or
+  custom data store, and never clear website data on update, quit or «Cambiar de servidor»**: the stored copy and,
+  worse, changes not sent yet would be orphaned. Replacing the binary (0.4.1 and 0.4.3 in turn, same profile) kept
+  everything on Linux; real installers and updates are unchecked.
+- The app has no «Cerrar sesión» or «Borrar datos» of its own; Marea's sign-out deletes what it keeps. «Cambiar de
+  servidor» leaves the previous Marea's session and storage in the profile (coming back finds them): to remove them,
+  sign out of that Marea first.
+
+**Per engine:**
+
+- **WebKitGTK (Linux):** checked with 2.52.6 inside the app (`tools/check-offline.mjs`): service worker, stored
+  application, opening without a network, what was read and the queue surviving a quit, the queue sent once when
+  the server is back, and the fallback to the offline screen. No `navigator.storage.estimate()` or `persisted()`
+  (Marea copes). A second window from `window.open` didn't open under WebDriver (no user gesture), so «two
+  windows» is unchecked. WebKitGTK has Intelligent Tracking Prevention, off unless an app turns it on (wry doesn't):
+  no 7-day deletion.
+- **WKWebView (macOS): probably no service worker.** Apple's answers and WebKit's bug 206741 say WKWebView only
+  offers service workers to App-Bound Domains (`WKAppBoundDomains` in Info.plist, at most 10, plus
+  `limitsNavigationsToAppBoundDomains`) or to browsers. Neither fits: every Marea has its own domain, and limiting
+  navigation would break the Google and Microsoft sign-in pages. Then Marea says so in *Ajustes → Sin conexión*, the
+  bridge reports «not stored» and the app shows its offline screen at once; reading and the queue still work while
+  the app stays open (closing the window only hides it). To check on a Mac. The 7-day cap on script-writable
+  storage counts days of Safari use; WKWebView apps reportedly don't have that counter: to check too.
+- **WebView2 (Windows):** Chromium's service workers should work; unchecked. Its error page is not at Marea's
+  address, so the fallback relies on the 1.5 s / 12 s waits.
+
 ## Repository address
 
 The repository is `paperclip-esp/marea-desktop`. Until 1 December 2026 it was `mareabypaperclip/marea-desktop`;
@@ -173,6 +246,14 @@ Xvfb :99 -screen 0 1440x900x24 &
 DISPLAY=:99 LANG=es_ES.UTF-8 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
   LIBGL_ALWAYS_SOFTWARE=1 dbus-run-session -- src-tauri/target/debug/marea-desktop
 DISPLAY=:99 import -window root shot.png   # ImageMagick; drive it with xdotool
+```
+
+Offline inside the app (needs Marea's development copy, `tauri-driver` from `cargo install tauri-driver` and
+`WebKitWebDriver` from the `webkit2gtk-driver` package; it stops and starts Apache and empties the app's profile):
+
+```sh
+DISPLAY=:99 LANG=es_ES.UTF-8 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+  LIBGL_ALWAYS_SOFTWARE=1 dbus-run-session -- node tools/check-offline.mjs   # BEFORE=<older build> to compare
 ```
 
 `http://localhost…` is accepted as a server for testing (everything else must be https); the Marea test install of

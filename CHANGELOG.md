@@ -1,5 +1,21 @@
 # Changes
 
+## 0.4.3
+
+- **Marea without a connection.** With Marea 0.26.2 or later and «Sin conexión» turned on in Marea's settings, the
+  app now opens your Marea when there's no network or the server doesn't answer: Marea's own copy on this computer,
+  with what you've read and a queue of what you write, sent when the network is back. Before, the app checked the
+  server first and showed its own offline screen without even trying. If there's no copy on this computer (an
+  older Marea, «Sin conexión» never used, or a web engine that can't keep it), the app shows its offline screen as
+  before, with «Reintentar», within a few seconds.
+- The app's own checks for new messages and new mail wait while there's no network, instead of failing.
+
+**Security:** one new, harmless thing your Marea may tell the app: that its page has loaded and whether its
+application is stored on this computer (the app remembers that yes or no, nothing else). The worst a page could do
+with it is make the app try that copy once and come back to its offline screen. The app doesn't read, keep, change
+or resend anything of Marea's: what Marea keeps offline (unencrypted, in the web engine's storage for your Marea,
+up to 50 MB) is Marea's, and signing out of Marea deletes it.
+
 ## 0.4.1
 
 - **New address.** The app's code and releases now live at

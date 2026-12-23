@@ -11,6 +11,7 @@
   "setup.hint": "Don't know it? Ask whoever runs your team's Marea.",
   "connecting.title": "Connecting to {name}…",
   "connecting.yours": "your Marea",
+  "connecting.stored": "Opening {name} offline…",
   "offline.title": "Can't reach your Marea",
   "offline.countdown": "Trying again in {seconds} s.",
   "offline.change": "Change server",
